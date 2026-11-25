@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC1091,SC2164
+# shellcheck disable=SC1091,SC2016,SC2164
 
-export test_description="Testing pass update."
+export test_description="pass update: paths"
 cd tests
 source ./commons
-
 
 test_cleanup
 test_export "paths"
 test_pass_populate
-
 
 test_expect_success 'Testing not updating one password' '
     _pass update Business/site.com &&
@@ -39,6 +37,5 @@ test_expect_success "Testing bulk update" "
 test_expect_success "Testing updating everything" "
     _pass update --force / &> /dev/null
     "
-
 
 test_done

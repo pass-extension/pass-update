@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC1091,SC2164
+# shellcheck disable=SC1091,SC2016,SC2164
 
-export test_description="Testing pass update."
+export test_description="pass update: options"
 cd tests
 source ./commons
 
-
 test_export "options"
 test_pass_populate
-
 
 test_expect_success 'Testing updating password with specific length' '
     _pass update --force --length=50 France/bank &&
@@ -54,6 +52,5 @@ if test_have_prereq XCLIP; then
         test_password_is_not Email/donenfeld.com $PASSWORD
         '
 fi
-
 
 test_done

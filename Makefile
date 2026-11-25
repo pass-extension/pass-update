@@ -17,8 +17,8 @@ else
     PREFIX ?= /usr
 endif
 DESTDIR ?=
-LIBDIR ?= $(PREFIX)/lib
-MANDIR ?= $(PREFIX)/share/man
+LIBDIR ?= ${PREFIX}/lib
+MANDIR ?= ${PREFIX}/share/man
 SYSTEM_EXTENSION_DIR ?= ${LIBDIR}/password-store/extensions
 ifeq ($(UNAME), Darwin)
     BASHCOMPDIR ?= $(PREFIX)/etc/bash_completion.d
@@ -31,7 +31,7 @@ all:
 	@echo "pass-${EXT} is a shell script and does not need compilation, it can be simply executed."
 	@echo "To install it try \"make install\" instead."
 
-install_share: 
+install_share:
 	@install -Dm0644 share/bash-completion/completions/pass-${EXT} "${DESTDIR}${BASHCOMPDIR}/pass-${EXT}"
 	@install -Dm0644 share/zsh/site-functions/_pass-${EXT} "${DESTDIR}${ZSHCOMPDIR}/_pass-${EXT}"
 ifneq (,$(wildcard ./share/man/man1/pass-${EXT}.1))
@@ -53,7 +53,7 @@ $(T):
 	@$@ $(PASS_TEST_OPTS)
 
 lint:
-	shellcheck --shell=bash ${EXT}.bash tests/commons tests/results
+	shellcheck --shell=bash ${EXT}.bash tests/commons tests/results tests/*.sh
 
 docs:
 	@pandoc -t man -s -o share/man/man1/pass-${EXT}.1 share/man/man1/pass-${EXT}.md
