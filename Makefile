@@ -42,7 +42,7 @@ install: install_share
 	@install -Dm0755 ${EXT}.bash "${DESTDIR}${SYSTEM_EXTENSION_DIR}/${EXT}.bash"
 	@echo "pass-${EXT} is installed succesfully"
 
-COVERAGE ?= false
+COVERAGE ?= true
 TMP ?= /tmp/tests/pass-update
 PASS_TEST_OPTS ?= --verbose --immediate --chain-lint --root=/tmp/sharness
 T = $(sort $(wildcard tests/*.sh))
@@ -74,6 +74,15 @@ archive:
 	@gpg --armor --default-key ${GPGKEY} --detach-sig pass-${EXT}-${VERSION}.tar.gz
 	@gpg --verify pass-${EXT}-${VERSION}.tar.gz.asc
 
+publish:
+	@git push --follow-tags
+	@github-release release --user roddhjav --repo pass-${EXT} \
+		--tag v${VERSION} --name "v${VERSION}" 
+	@github-release upload --user roddhjav --repo pass-${EXT} --tag v${VERSION} \
+		--name pass-${EXT}-${VERSION}.tar.gz --file pass-${EXT}-${VERSION}.tar.gz
+	@github-release upload --user roddhjav --repo pass-${EXT} --tag v${VERSION} \
+		--name pass-${EXT}-${VERSION}.tar.gz.asc --file pass-${EXT}-${VERSION}.tar.gz.asc
+
 PKGNAME := pass-extension-${EXT}
 BUILDIR := /home/build/${PKGNAME}
 BASEIMAGE := registry.gitlab.com/roddhjav/builders/debian
@@ -89,7 +98,7 @@ debian:
 	@docker exec ${CTNAME} bash -c 'mv ~/${PKGNAME}*.* ~/${PKGNAME}'
 	@docker exec ${CTNAME} bash -c 'mv ~/pass-${EXT}*.* ~/${PKGNAME}'
 
-release: tests lint docs commitdocs archive
+release: tests lint docs commitdocs archive publish
 
 clean:
 	@rm -rf debian/.debhelper debian/debhelper* debian/pass-extension-${EXT}* \
@@ -97,4 +106,4 @@ clean:
 		*.buildinfo *.changes share/__pycache__ \
 		share/man/man1/pass-${EXT}.1
 
-.PHONY: install tests $(T) lint docs archive debian release clean
+.PHONY: install tests $(T) lint docs archive publish debian release clean
