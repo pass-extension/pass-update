@@ -1,33 +1,22 @@
 #!/usr/bin/env bash
-# pass update - Password Store Extension (https://www.passwordstore.org/)
+# pass extensions - Password Store Extensions (https://www.pass-extension.org)
 # Copyright (C) 2008-2012 Git project
-# Copyright (C) 2017-2019 Alexandre PUJOL <alexandre@pujol.io>.
+# Copyright (C) 2017-2026 Alexandre PUJOL <alexandre@pujol.io>.
+# SPDX-License-Identifier: GPL-2.0-or-later
 #
-#    This program is free software: you can redistribute it and/or modify
-#    it under the terms of the GNU General Public License as published by
-#    the Free Software Foundation, either version 3 of the License, or
-#    (at your option) any later version.
-#
-#    This program is distributed in the hope that it will be useful,
-#    but WITHOUT ANY WARRANTY; without even the implied warranty of
-#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#    GNU General Public License for more details.
-#
-#    You should have received a copy of the GNU General Public License
-#    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-#
+# Must be run from the project root after the test scripts.
 
-# shellcheck disable=SC2094,SC2153
+# shellcheck disable=SC2094
 
 _die() { echo "${@}" && exit 1; }
-if $COVERAGE; then
+if [[ "$COVERAGE" == true ]]; then
 	KCOV="$(command -v kcov)"
 	[[ -e "$KCOV" ]] || _die "Could not find kcov command"
-	mapfile -t COVERED < <(find "$TMP"/*.sh -maxdepth 0 -type d)
-	[[ -z "$TRAVIS_JOB_ID" ]] || OPTS=("--coveralls-id=$TRAVIS_JOB_ID")
-	"$KCOV" "${OPTS[@]}" --merge "$TMP/kcov" "${COVERED[@]}"
+	mapfile -t COVERED < <(find "$TMP" -mindepth 1 -maxdepth 1 -type d -name '*.sh')
+	[[ ${#COVERED[@]} -gt 0 ]] || _die "No coverage data found in $TMP"
+	"$KCOV" --merge "$TMP/kcov" "${COVERED[@]}"
 	covered="$(jq -r '.percent_covered' "$TMP/kcov/kcov-merged/coverage.json")"
-	printf "%s: %s\n" coverage "$covered"
+	printf "%s: %s%%\n" coverage "$covered"
 fi
 
 failed_tests=
@@ -61,7 +50,7 @@ for file in tests/test-results/*.counts; do
 done
 
 if test -n "$failed_tests"; then
-	printf "\nfailed test(s):%d\n\n" "$failed_tests"
+	printf "\nfailed test(s):%s\n\n" "$failed_tests"
 fi
 
 printf "%-8s%d\n" fixed "$fixed"
@@ -71,3 +60,6 @@ printf "%-8s%d\n" broken "$broken"
 printf "%-8s%d\n" total "$total"
 
 rm -rf tests/test-results
+
+# Fail the build on test failure
+[[ "$failed" -eq 0 ]]

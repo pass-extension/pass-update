@@ -1,19 +1,7 @@
 #!/usr/bin/env bash
-# pass update - Password Store Extension (https://www.passwordstore.org/)
-# Copyright (C) 2017 Alexandre PUJOL <alexandre@pujol.io>.
-#
-#    This program is free software: you can redistribute it and/or modify
-#    it under the terms of the GNU General Public License as published by
-#    the Free Software Foundation, either version 3 of the License, or
-#    (at your option) any later version.
-#
-#    This program is distributed in the hope that it will be useful,
-#    but WITHOUT ANY WARRANTY; without even the implied warranty of
-#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#    GNU General Public License for more details.
-#
-#    You should have received a copy of the GNU General Public License
-#    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# pass extensions - Password Store Extensions (https://www.pass-extension.org)
+# Copyright (C) 2017-2026 Alexandre PUJOL <alexandre@pujol.io>.
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # This file should be sourced by all test-scripts
 #
@@ -21,10 +9,11 @@
 #   $PASS	Full path to password-store script to test
 #   $GPG	Name of gpg executable
 #   $KEY{1..5}	GPG key ids of testing keys
-#   $TEST_HOME	This folder
+#   $TESTS_HOME	This folder
+#   _pass	Run pass, under kcov when $COVERAGE is true
 #
 
-# shellcheck disable=SC1091,SC2016
+# shellcheck disable=SC1091,SC2016,SC2034
 
 # Project directory
 TESTS_HOME="$(pwd)"
@@ -34,16 +23,16 @@ PROJECT_HOME="$(dirname "$TESTS_HOME")"
 _die() { echo "${@}" && exit 1; }
 PASS="$(command -v pass)"
 GPG="$(command -v gpg)"
-GIT=true
 [[ -e "$PASS" ]] || _die "Could not find pass command"
 [[ -e "$GPG" ]] || _die "Could not find gpg command"
-if $COVERAGE; then
+if [[ "$COVERAGE" == true ]]; then
 	KCOV="$(command -v kcov)"
 	[[ -e "$KCOV" ]] || _die "Could not find kcov command"
+	mkdir -p "$TMP"
 	_pass() {
 		"$KCOV" --bash-dont-parse-binary-dir \
-			--exclude-line='esac done,clip' \
-			--include-path="$PROJECT_HOME/update.bash" --exclude-path=/ \
+			--exclude-line="esac done,clip${KCOV_EXCLUDE_LINES:+,$KCOV_EXCLUDE_LINES}" \
+			--include-path="$PROJECT_HOME" --exclude-path="$TESTS_HOME" \
 			"$TMP/$(basename "$0")" "$PASS" "${@}"
 	}
 else
@@ -56,7 +45,7 @@ export SHARNESS_TEST_SRCDIR="$PROJECT_HOME"
 source ./lib-sharness/functions.sh
 source ./sharness
 
-#  Prepare pass config vars
+# Prepare pass config vars
 unset PASSWORD_STORE_DIR
 unset PASSWORD_STORE_KEY
 unset PASSWORD_STORE_GIT
@@ -83,16 +72,18 @@ export KEY1="D4C78DB7920E1E27F5416B81CC9DB947CF90C77B"
 export KEY2="70BD448330ACF0653645B8F2B4DDBFF0D774A374"
 export KEY3="62EBE74BE834C2EC71E6414595C4B715EB7D54A8"
 export KEY4="9378267629F989A0E96677B7976DD3D6E4691410"
-export KEY5="4D2AFBDE67C60F5999D143AFA6E073D439E5020C"
+export KEY_UNTRUSTED="4D2AFBDE67C60F5999D143AFA6E073D439E5020C"
+export KEY_PUBLIC="6E2AA5413833357EF9CA5F16D1F2750C5B995BE4"
+export KEY_INVALID="8BEB79760D3D8748267E27F5416BFF9987DB13AF"
 chmod 700 "$GNUPGHOME"
+
+# Extension specific
 
 # Predefined passwords to be updated
 export PASSWORD="$RANDOM"
 export PASSWORD_NUMBERS1="$RANDOM"
 export PASSWORD_NUMBERS2="$RANDOM"
 export PASSWORD_LETTERS=correcthorsebatterystaple
-
-# Test helpers
 
 pw() {
 	local length="${1:-25}" characters="${2:-[:graph:]}"
@@ -104,13 +95,17 @@ pass_insert() {
 		pass insert --multiline --force "$1" &>/dev/null
 }
 
+_pass_git_init() {
+	local key="${1:-$KEY1}"
+	_pass git init
+	_pass git config user.email "Pass-Automated-Testing-Suite@zx2c4.com" &>/dev/null
+	_pass git config user.name "Pass Automated Testing Suite" &>/dev/null
+	_pass git config user.signingkey "$key"
+}
+
 test_pass_populate() {
 	pass init "$KEY1" &>/dev/null
-	if $GIT; then
-		pass git init &>/dev/null
-		pass git config user.email "Pass-Automated-Testing-Suite@zx2c4.com" &>/dev/null
-		pass git config user.name "Pass Automated Testing Suite" &>/dev/null
-	fi
+	_pass_git_init "$KEY1"
 	pass_insert Business/site.com "$PASSWORD"
 	pass_insert Business/site.eu "$PASSWORD"
 	pass_insert Business/bitcoin/login "$PASSWORD"

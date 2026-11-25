@@ -4,7 +4,7 @@
 #
 # Intended use:
 #   export FAKE_EDITOR_PASSWORD="blah blah blah"
-#   export EDITOR=fake-editor-change-password.sh
+#   export EDITOR=fake-editor
 #   $EDITOR <password file>
 #
 # Arguments: <filename>
