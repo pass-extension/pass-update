@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog][keep-changelog].
 
 ### Fixed
 
-- Ensure that `share/__main__.py` is not part of the distribution packaging. [#31](https://github.com/roddhjav/pass-update/issues/31)
+- Ensure that `share/__main__.py` is not part of the distribution packaging. [#31](https://github.com/pass-extension/pass-update/issues/31)
 
 ## [2.2] - 2024-02-26
 
@@ -25,9 +25,9 @@ The format is based on [Keep a Changelog][keep-changelog].
 ## [2.1] - 2018-12-11
 ### Added
 * Add completion file for bash and zsh.
-* Add an `--include` option to only update the password that match a regex. [#15](https://github.com/roddhjav/pass-update/issues/15)
+* Add an `--include` option to only update the password that match a regex. [#15](https://github.com/pass-extension/pass-update/issues/15)
 * Add an `--exclude` option to not update the password that match a regex.
-* Add ability to skip certain password modification. [#12](https://github.com/roddhjav/pass-import/issues/12)
+* Add ability to skip certain password modification. [#12](https://github.com/pass-extension/pass-import/issues/12)
 * Added Gitlab CI and tests on Archlinux, CentOS, Debian, OpenSUSE, Ubuntu and Fedora.
 * Added this changelog.
 
@@ -67,12 +67,12 @@ update an easier flow.
 * Initial release.
 
 
-[2.2.1]: https://github.com/roddhjav/pass-update/releases/tag/v2.2.1
-[2.2]: https://github.com/roddhjav/pass-update/releases/tag/v2.2
-[2.1]: https://github.com/roddhjav/pass-update/releases/tag/v2.1
-[2.0]: https://github.com/roddhjav/pass-update/releases/tag/v2.0
-[1.0]: https://github.com/roddhjav/pass-update/releases/tag/v1.0
-[0.2]: https://github.com/roddhjav/pass-update/releases/tag/v0.2
-[0.1]: https://github.com/roddhjav/pass-update/releases/tag/v0.1
+[2.2.1]: https://github.com/pass-extension/pass-update/releases/tag/v2.2.1
+[2.2]: https://github.com/pass-extension/pass-update/releases/tag/v2.2
+[2.1]: https://github.com/pass-extension/pass-update/releases/tag/v2.1
+[2.0]: https://github.com/pass-extension/pass-update/releases/tag/v2.0
+[1.0]: https://github.com/pass-extension/pass-update/releases/tag/v1.0
+[0.2]: https://github.com/pass-extension/pass-update/releases/tag/v0.2
+[0.1]: https://github.com/pass-extension/pass-update/releases/tag/v0.1
 
 [keep-changelog]: https://keepachangelog.com/en/1.0.0/

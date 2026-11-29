@@ -2,7 +2,7 @@
 
 # pass update
 
-[![][gitlab]][gitlab-link] [![][coverage]][coverage-link] [![][quality]][quality-link] [![][release]][release-link]
+[![][workflow]][action] [![][gitlab]][gitlab-link] [![][coverage]][coverage-link] [![][release]][release-link]
 
 **A [pass] extension that provides an easy flow for updating passwords.**
 
@@ -157,14 +157,14 @@ brew install pass-update
 
 **From git**
 ```sh
-git clone https://github.com/roddhjav/pass-update/
+git clone https://github.com/pass-extension/pass-update/
 cd pass-update
 sudo make install  # For OSX: make install PREFIX=$(brew --prefix)
 ```
 
 **Stable version**
 ```sh
-wget https://github.com/roddhjav/pass-update/releases/download/v2.2.1/pass-update-2.2.1.tar.gz
+wget https://github.com/pass-extension/pass-update/releases/download/v2.2.1/pass-update-2.2.1.tar.gz
 tar xzf pass-update-2.2.1.tar.gz
 cd pass-update-2.2.1
 sudo make install  # For OSX: make install PREFIX=$(brew --prefix)
@@ -173,7 +173,7 @@ sudo make install  # For OSX: make install PREFIX=$(brew --prefix)
 [Releases][releases] and commits are signed using [`06A26D531D56C42D66805049C5469996F0DF68EC`][keys].
 You should check the key's fingerprint and verify the signature:
 ```sh
-wget https://github.com/roddhjav/pass-update/releases/download/v2.2.1/pass-update-2.2.1.tar.gz.asc
+wget https://github.com/pass-extension/pass-update/releases/download/v2.2.1/pass-update-2.2.1.tar.gz.asc
 gpg --recv-keys 06A26D531D56C42D66805049C5469996F0DF68EC
 gpg --verify pass-update-2.2.1.tar.gz.sig
 ```
@@ -182,21 +182,21 @@ gpg --verify pass-update-2.2.1.tar.gz.sig
 
 Feedback, contributors, pull requests are all very welcome.
 
-[github-link]: https://github.com/roddhjav/pass-update
-[gitlab]: https://gitlab.com/roddhjav/pass-update/badges/master/pipeline.svg?style=flat-square
-[gitlab-link]: https://gitlab.com/roddhjav/pass-update/pipelines
-[coverage]: https://img.shields.io/coveralls/roddhjav/pass-update/master.svg?style=flat-square
-[coverage-link]: https://coveralls.io/github/roddhjav/pass-update
-[quality]: https://img.shields.io/codacy/grade/1eccb02d0b9a4c3d834c01b8f67b6cb4/master.svg?style=flat-square
-[quality-link]: https://www.codacy.com/app/roddhjav/pass-update
-[release]: https://img.shields.io/github/release/roddhjav/pass-update.svg?maxAge=600&style=flat-square
-[release-link]: https://github.com/roddhjav/pass-update/releases/latest
+[github-link]: https://github.com/pass-extension/pass-update
+[workflow]: https://img.shields.io/endpoint.svg?url=https%3A%2F%2Factions-badge.atrox.dev%2Fpass-extension%2Fpass-update%2Fbadge%3Fref%3Dmain&style=flat-square
+[action]: https://actions-badge.atrox.dev/pass-extension/pass-update/goto?ref=main
+[gitlab]: https://gitlab.com/pass-extension/pass-update/badges/main/pipeline.svg?style=flat-square
+[gitlab-link]: https://gitlab.com/pass-extension/pass-update/pipelines
+[coverage]: https://gitlab.com/pass-extension/pass-update/badges/main/coverage.svg?style=flat-square
+[coverage-link]: https://pass-extension.gitlab.io/pass-update/
+[release]: https://img.shields.io/github/release/pass-extension/pass-update.svg?maxAge=600&style=flat-square
+[release-link]: https://github.com/pass-extension/pass-update/releases/latest
 [repology-link]: https://repology.org/project/pass-update/versions
 
 [pass]: https://www.passwordstore.org/
 [keys]: https://pujol.io/keys
 [repo]: https://pkg.pujol.io
 [aur]: https://aur.archlinux.org/packages/pass-update
-[releases]: https://github.com/roddhjav/pass-update/releases
+[releases]: https://github.com/pass-extension/pass-update/releases
 [keybase]: https://keybase.io/roddhjav
 [brew-tap]: https://github.com/SimplyDanny/homebrew-pass-extensions
