@@ -76,11 +76,11 @@ archive:
 
 publish:
 	@git push --follow-tags
-	@github-release release --user roddhjav --repo pass-${EXT} \
+	@github-release release --user pass-extension --repo pass-${EXT} \
 		--tag v${VERSION} --name "v${VERSION}" 
-	@github-release upload --user roddhjav --repo pass-${EXT} --tag v${VERSION} \
+	@github-release upload --user pass-extension --repo pass-${EXT} --tag v${VERSION} \
 		--name pass-${EXT}-${VERSION}.tar.gz --file pass-${EXT}-${VERSION}.tar.gz
-	@github-release upload --user roddhjav --repo pass-${EXT} --tag v${VERSION} \
+	@github-release upload --user pass-extension --repo pass-${EXT} --tag v${VERSION} \
 		--name pass-${EXT}-${VERSION}.tar.gz.asc --file pass-${EXT}-${VERSION}.tar.gz.asc
 
 PKGNAME := pass-extension-${EXT}
