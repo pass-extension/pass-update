@@ -19,6 +19,7 @@ pkgdest := `pwd` / ".pkg"
 pkgname := "pass-" + ext
 debname := "pass-extension-update"
 gpgkey := "06A26D531D56C42D66805049C5469996F0DF68EC"
+sign := "false"
 
 # Debian builder settings
 
