@@ -5,13 +5,13 @@
 
 set -e -o pipefail
 
-readonly VERSION="2.2.1"
+readonly EXTENSION_VERSION="2.2.1"
 
 warning() { printf 'Warning %s\n' "$*" >&2; }
 
 cmd_update_version() {
 	cat <<-_EOF
-		$PROGRAM $COMMAND $VERSION - A pass extension that provides an easy flow for updating passwords.
+		$PROGRAM $COMMAND $EXTENSION_VERSION - Easy flow for updating passwords.
 	_EOF
 }
 
@@ -20,7 +20,7 @@ cmd_update_usage() {
 	echo
 	cat <<-_EOF
 		Usage:
-		    $PROGRAM update [-h] [-n] [-l <s>] [-c | -p] [-p | -m]
+		    $PROGRAM $COMMAND [-h] [-n] [-l <s>] [-c | -p] [-p | -m]
 		                [-e <r>] [-i <r>] [-E] [-f] pass-names...
 		         Provide an interactive solution to update a set of passwords.
 		         pass-names can refer either to password store path(s) or to
