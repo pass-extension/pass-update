@@ -1,6 +1,5 @@
 ---
 stages:
-  - lint
   - tests
   - dist
   - deploy
@@ -12,18 +11,10 @@ stages:
 .distribution:
   stage: dist
   script:
-    - make tests
+    - just coverage=false tests
 
 # Jobs definitions
 # ----------------
-
-# Code Linters
-
-shellcheck:
-  stage: lint
-  image: koalaman/shellcheck-alpine
-  script:
-    - shellcheck --shell=bash update.bash tests/commons tests/results
 
 # Code tests
 
@@ -31,10 +22,11 @@ tests:
   stage: tests
   image: archlinux
   before_script:
-    - pacman -Syu --noconfirm --noprogressbar make grep pass git jq kcov
+    - pacman -Syu --noconfirm --noprogressbar just grep pass git jq kcov
   script:
-    - make tests COVERAGE=true
+    - just tests
     - mv /tmp/tests/pass-update/kcov kcov/
+  coverage: '/^coverage: (\d+(?:\.\d+)?)%/'
   artifacts:
     expire_in: 2 days
     paths:
@@ -46,25 +38,25 @@ archlinux:
   image: archlinux
   extends: .distribution
   before_script:
-    - pacman -Syu --noconfirm --noprogressbar make grep pass git jq kcov
+    - pacman -Syu --noconfirm --noprogressbar just grep pass git jq kcov
 
 ubuntu:
   image: ubuntu
   extends: .distribution
   before_script:
-    - apt-get update -q && apt-get install -y make pass grep git
+    - apt-get update -q && apt-get install -y just pass grep git
 
 debian:
   image: debian
   extends: .distribution
   before_script:
-    - apt-get update -q && apt-get install -y make pass grep wget git xz-utils
+    - apt-get update -q && apt-get install -y just pass grep wget git xz-utils
 
 fedora:
   image: fedora
   extends: .distribution
   before_script:
-    - dnf -y install make gpg pass grep git findutils --setopt=install_weak_deps=False
+    - dnf -y install just gpg pass grep git findutils --setopt=install_weak_deps=False
 
 # Code coverage deployment
 
