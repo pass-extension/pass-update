@@ -32,7 +32,7 @@ buildir := "/home/build/" + debname
 coverage := "true"
 tmp := "/tmp/tests/" + pkgname
 testopts := "--verbose --immediate --chain-lint --root=/tmp/sharness"
-shellfiles := ext + ".bash tests/commons tests/results tests/*.sh"
+shellfiles := ext + ".bash tests/commons tests/extension tests/results tests/*.sh"
 
 usage := "
 Build variables available:
