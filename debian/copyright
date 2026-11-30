@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: pass-update
 Upstream-Contact: Alexandre Pujol <alexandre@pujol.io>
-Source: https://github.com/roddhjav/pass-update
+Source: https://github.com/pass-extension/pass-update
 
 Files: *
 Copyright: 2017-2024 Alexandre Pujol <alexandre@pujol.io>

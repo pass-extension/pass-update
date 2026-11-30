@@ -24,7 +24,7 @@ test_expect_success 'Testing updating password with a provided password' '
     '
 
 testing_password_notmatching() {
-    echo -e "pass\ndummypass" | _pass update --force --provide Business/site.com
+	echo -e "pass\ndummypass" | _pass update --force --provide Business/site.com
 }
 test_expect_success 'Testing passwords not matching' '
     test_must_fail testing_password_notmatching
@@ -47,7 +47,7 @@ test_expect_success 'Testing updating a password with the same length' '
     '
 
 if test_have_prereq XCLIP; then
-    test_expect_success 'Testing updating password with clipboard output' '
+	test_expect_success 'Testing updating password with clipboard output' '
         _pass update --force --clip Email/donenfeld.com &&
         test_password_is_not Email/donenfeld.com $PASSWORD
         '

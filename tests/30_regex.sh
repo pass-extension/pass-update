@@ -6,7 +6,7 @@ cd tests
 source ./commons
 
 test_export "regex"
-test_pass_populate &> /dev/null
+test_pass_populate &>/dev/null
 
 test_expect_success 'Testing updating only passwords that follow a regex (1)' "
     _pass update --force --include '^[0-9]+$' Include/ &&

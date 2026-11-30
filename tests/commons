@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
-# pass extensions - Password Store Extensions (https://www.pass-extension.org)
+# pass extensions - Password Store Extensions (https://pass-extension.org)
 # Copyright (C) 2017-2026 Alexandre PUJOL <alexandre@pujol.io>.
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# This file should be sourced by all test-scripts
+# This file should be sourced by all test-scripts. It is the same in all the
+# pass extensions, extension specific setup goes in ./extension.
 #
 # This scripts sets the following:
 #   $PASS	Full path to password-store script to test
 #   $GPG	Name of gpg executable
-#   $KEY{1..5}	GPG key ids of testing keys
+#   $KEY{1..4}	GPG key ids of testing keys
 #   $TESTS_HOME	This folder
+#   $PROJECT_HOME	The extension folder
+#   $KCOV_CMD	kcov command line, empty when $COVERAGE is not true
 #   _pass	Run pass, under kcov when $COVERAGE is true
+#   _pass_git_init	Initialise git in the current password store
 #
 
 # shellcheck disable=SC1091,SC2016,SC2034
@@ -25,19 +29,20 @@ PASS="$(command -v pass)"
 GPG="$(command -v gpg)"
 [[ -e "$PASS" ]] || _die "Could not find pass command"
 [[ -e "$GPG" ]] || _die "Could not find gpg command"
+
+KCOV_CMD=()
 if [[ "$COVERAGE" == true ]]; then
 	KCOV="$(command -v kcov)"
 	[[ -e "$KCOV" ]] || _die "Could not find kcov command"
 	mkdir -p "$TMP"
-	_pass() {
-		"$KCOV" --bash-dont-parse-binary-dir \
-			--exclude-line="esac done,clip${KCOV_EXCLUDE_LINES:+,$KCOV_EXCLUDE_LINES}" \
-			--include-path="$PROJECT_HOME" --exclude-path="$TESTS_HOME" \
-			"$TMP/$(basename "$0")" "$PASS" "${@}"
-	}
-else
-	_pass() { "$PASS" "${@}"; }
+	KCOV_CMD=(
+		"$KCOV" --bash-dont-parse-binary-dir
+		--exclude-line='esac done,done <,clip,_die "Unable to initialise the password store."'
+		--include-path="$PROJECT_HOME" --exclude-path="$TESTS_HOME"
+		"$TMP/$(basename "$0")"
+	)
 fi
+_pass() { "${KCOV_CMD[@]}" "$PASS" "${@}"; }
 
 # sharness config
 export SHARNESS_TEST_DIRECTORY="$TESTS_HOME"
@@ -64,6 +69,7 @@ unset EDITOR
 
 export PASSWORD_STORE_ENABLE_EXTENSIONS=true
 export PASSWORD_STORE_EXTENSIONS_DIR="$PROJECT_HOME"
+export PATH="$TESTS_HOME:$PATH"
 
 # GnuPG config
 unset GPG_AGENT_INFO
@@ -77,85 +83,15 @@ export KEY_PUBLIC="6E2AA5413833357EF9CA5F16D1F2750C5B995BE4"
 export KEY_INVALID="8BEB79760D3D8748267E27F5416BFF9987DB13AF"
 chmod 700 "$GNUPGHOME"
 
-# Extension specific
-
-# Predefined passwords to be updated
-export PASSWORD="$RANDOM"
-export PASSWORD_NUMBERS1="$RANDOM"
-export PASSWORD_NUMBERS2="$RANDOM"
-export PASSWORD_LETTERS=correcthorsebatterystaple
-
-pw() {
-	local length="${1:-25}" characters="${2:-[:graph:]}"
-	bash -c 'read -r -n "$0" pass < <(LC_ALL=C tr -dc "$1" < /dev/urandom) && echo $pass' "$length" "$characters"
-}
-
-pass_insert() {
-	echo -e "$2\nlogin: $(pw 8 "[:lower:]")\nurl: $(basename "$1")" |
-		pass insert --multiline --force "$1" &>/dev/null
-}
+# Git config: ignore the user and system git config (signing, hooks...)
+export GIT_CONFIG_GLOBAL=/dev/null
+export GIT_CONFIG_NOSYSTEM=1
 
 _pass_git_init() {
-	local key="${1:-$KEY1}"
-	_pass git init
-	_pass git config user.email "Pass-Automated-Testing-Suite@zx2c4.com" &>/dev/null
-	_pass git config user.name "Pass Automated Testing Suite" &>/dev/null
-	_pass git config user.signingkey "$key"
+	_pass git init &&
+		_pass git config user.email "Pass-Automated-Testing-Suite@zx2c4.com" &&
+		_pass git config user.name "Pass Automated Testing Suite"
 }
 
-test_pass_populate() {
-	pass init "$KEY1" &>/dev/null
-	_pass_git_init "$KEY1"
-	pass_insert Business/site.com "$PASSWORD"
-	pass_insert Business/site.eu "$PASSWORD"
-	pass_insert Business/bitcoin/login "$PASSWORD"
-	pass_insert Business/bitcoin/username "$PASSWORD"
-	pass_insert 'Business/a space/login' "$PASSWORD"
-	pass_insert 'Business/a space/username' "$PASSWORD"
-	pass_insert Business/euro/login "$PASSWORD"
-	pass_insert Business/euro/username "$PASSWORD"
-	pass_insert Email/donenfeld.com "$PASSWORD"
-	pass_insert Email/zx2c4.com "$PASSWORD"
-	pass_insert France/bank "$PASSWORD"
-	pass_insert France/freebox "$PASSWORD"
-	pass_insert France/mobilephone "$PASSWORD"
-	pass_insert Include/numbers1 "$PASSWORD_NUMBERS1"
-	pass_insert Include/numbers2 "$PASSWORD_NUMBERS2"
-	pass_insert Include/letters "$PASSWORD_LETTERS"
-	pass_insert Exclude/numbers1 "$PASSWORD_NUMBERS1"
-	pass_insert Exclude/numbers2 "$PASSWORD_NUMBERS2"
-	pass_insert Exclude/letters "$PASSWORD_LETTERS"
-}
-
-test_password_is() {
-	newpasswd="$(pass show "$1" | head -n 1)"
-	[[ "$newpasswd" == "$2" ]]
-}
-
-test_password_is_not() {
-	newpasswd="$(pass show "$1" | head -n 1)"
-	[[ "$newpasswd" != "$2" ]]
-}
-
-test_cleanup() {
-	rm -rf "$TMP"
-	mkdir -p "$TMP"
-}
-
-test_export() {
-	export testname="$1"
-	export PASSWORD_STORE_DIR="$TMP/${testname}-store"
-	export PASSWORD_STORE_CLIP_TIME="1"
-	export PATH="$TESTS_HOME:$PATH"
-	export EDITOR="fake-editor"
-	export GIT_DIR="$PASSWORD_STORE_DIR/.git"
-	export GIT_WORK_TREE="$PASSWORD_STORE_DIR"
-}
-
-test_xclip() {
-	echo "$RANDOM" | xclip -i &>/dev/null
-	return $?
-}
-
-# Check for auxiliary programs
-test_xclip && test_set_prereq XCLIP
+# Extension specific
+[[ ! -f "$TESTS_HOME/extension" ]] || source "$TESTS_HOME/extension"

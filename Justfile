@@ -19,6 +19,7 @@ pkgdest := `pwd` / ".pkg"
 pkgname := "pass-" + ext
 debname := "pass-extension-update"
 gpgkey := "06A26D531D56C42D66805049C5469996F0DF68EC"
+sign := "false"
 
 # Debian builder settings
 
@@ -31,7 +32,7 @@ buildir := "/home/build/" + debname
 coverage := "true"
 tmp := "/tmp/tests/" + pkgname
 testopts := "--verbose --immediate --chain-lint --root=/tmp/sharness"
-shellfiles := ext + ".bash tests/commons tests/results tests/*.sh"
+shellfiles := ext + ".bash tests/commons tests/extension tests/results tests/*.sh"
 
 usage := "
 Build variables available:
